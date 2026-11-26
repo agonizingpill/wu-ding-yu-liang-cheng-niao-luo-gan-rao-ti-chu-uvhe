@@ -17,6 +17,10 @@
       "label": "秤架"
     },
     {
+      "name": "collected_minute",
+      "label": "采集分钟"
+    },
+    {
       "name": "probes",
       "label": "载荷／风振／底座"
     },
@@ -31,6 +35,14 @@
     {
       "name": "state",
       "label": "数据状态"
+    },
+    {
+      "name": "clean",
+      "label": "确认无干扰"
+    },
+    {
+      "name": "withdrawn",
+      "label": "已撤回"
     }
   ],
   "layout": "stack",
@@ -52,6 +64,13 @@
           "label": "秤架",
           "kind": "text",
           "initial": "G-SCI"
+        },
+        {
+          "name": "collected_minute",
+          "label": "采集分钟（如 2026-11-26T10:31）",
+          "kind": "text",
+          "required": false,
+          "initial": "2026-11-26T10:31"
         },
         {
           "name": "probes",

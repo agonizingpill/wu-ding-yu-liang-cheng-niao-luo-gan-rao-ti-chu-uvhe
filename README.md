@@ -60,4 +60,17 @@ SQL 实体与约束在 `backend/domain` 下维护。前端使用原生 ES module
 
 设备读数为模拟信号。没有气象站外部传感器连接。
 
+## 并排秤补估与撤回更正
+
+雨天鸟落仍可能伴随真实降雨，因此不再只能整窗剔除：
+
+1. `POST /gauge_pairs/pair-gauges` 配对并排两台秤。
+2. `/weight_windows/note-window` 可传 `collected_minute`；迟到的对照记录会按规范化到分钟的采集时间自动补配。
+3. `POST /weight_windows/confirm-clean` 或鸟落复核的“无干扰/保留”结论确认干净读数。同分钟双端均干净的读数达到至少十对后，估算才会成为“证据齐备”。
+4. `POST /rain_estimates/estimate-rain` 建档/补算；缺干净对照或校准对数不足时保持“待核”，并回写当前对数和原因。
+5. `/rain_series/publish-rain` 签发时，证据齐备的估算真雨会计入雨列；从未形成估算值的待核单仍可安全回退为整窗剔除，显式指定估算号则会被退回。
+6. `POST /weight_windows/withdraw-window` 撤回校准窗或对照窗。受影响估算在同一事务内退回“待核”。签发与撤回通过秤架行锁、估算行锁和版本条件更新排序：撤回先提交时签发返回 `409`（退单）；签发先提交时，雨列 `total` 保留原快照，只把 `correction_status`/`status` 标为“待更正”和 `needs_correction=true`。
+
+前端“并排秤校准与真雨估算”页提供上述操作；“有效雨列签发”页和工作台列表展示“估算号”和“更正状态”。
+
 [MIT](LICENSE)

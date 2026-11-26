@@ -13,7 +13,17 @@ router = APIRouter()
 @router.get('/rain_series')
 def list_rain_series(user=Depends(actor)):
     with transaction() as conn:
-        return scan(conn, rain_series)
+        rows = scan(conn, rain_series)
+        for row in rows:
+            pending = bool(row.get('needs_correction')) or row.get('correction_status') == '待更正'
+            row['correction_pending'] = pending
+            row['pending_correction'] = pending
+            row['marked_for_correction'] = pending
+            row['correction_state'] = row.get('correction_status')
+            if pending:
+                row['status'] = '待更正'
+                row['state'] = '待更正'
+        return rows
 
 
 @router.post('/rain_series/publish-rain')
